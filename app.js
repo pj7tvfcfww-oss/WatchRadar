@@ -1,38 +1,20 @@
-const brands = [
- ["Rolex","Suisse · manufacture"],["Omega","Suisse · manufacture"],["Seiko","Japon · manufacture"],["Grand Seiko","Japon · haute horlogerie"],["Cartier","France · joaillerie & horlogerie"],["Tudor","Suisse · manufacture"],["Longines","Suisse · manufacture"],["Jaeger-LeCoultre","Suisse · haute horlogerie"],["TAG Heuer","Suisse · sport & chronographe"],["IWC","Suisse · manufacture"],["Zenith","Suisse · chronographes"],["Audemars Piguet","Suisse · haute horlogerie"],["Patek Philippe","Suisse · haute horlogerie"],["Vacheron Constantin","Suisse · haute horlogerie"],["Citizen","Japon · manufacture"],["Hamilton","Suisse · heritage américain"]
-];
-const watches = [
- ["Speedmaster Moonwatch","Omega","Chronographe · collection Speedmaster"],
- ["Submariner","Rolex","Plongée · collection Oyster Perpetual"],
- ["Tank","Cartier","Montre rectangulaire · collection Tank"],
- ["Presage","Seiko","Classique · collection Presage"],
- ["Black Bay","Tudor","Sport · collection Black Bay"],
- ["Reverso","Jaeger-LeCoultre","Réversible · collection Reverso"],
- ["Carrera","TAG Heuer","Chronographe · collection Carrera"],
- ["Nautilus","Patek Philippe","Sport chic · collection Nautilus"]
-];
-let favorites = JSON.parse(localStorage.getItem("wr-favs") || "[]");
-let current = "discover";
-const content = document.querySelector("#content"), search = document.querySelector("#search");
-function save(){localStorage.setItem("wr-favs",JSON.stringify(favorites));document.querySelector("#fav-count").textContent=favorites.length}
-function card(name,desc,type){const key=name+"|"+type;const on=favorites.includes(key);return `<article class="item"><div class="item-top"><div><h3>${name}</h3><p>${desc}</p></div><button class="star" aria-label="${on?'Retirer':'Ajouter'} ${name} ${on?'des':'aux'} favoris" data-fav="${encodeURIComponent(key)}">${on?'★':'☆'}</button></div><span class="tag">${type}</span></article>`}
-function render(){
- const q=search.value.trim().toLowerCase();let html="";
- if(current==="favorites"){
-  const all=[...brands.map(x=>[x[0],x[1],"MARQUE"]),...watches.map(x=>[x[0],x[1]+" · "+x[2],"RÉFÉRENCE"])]
-   .filter(x=>favorites.includes(x[0]+"|"+x[2]));
-  html=all.length?`<h2 class="section-title">Ta sélection</h2><div class="cards">${all.map(x=>card(...x)).join("")}</div>`:`<div class="empty">Tu n’as pas encore de favoris. Appuie sur ☆ sur une marque ou une référence pour la retrouver ici.</div>`;
- } else if(current==="brands"){
-  const list=brands.filter(x=>x.join(" ").toLowerCase().includes(q));
-  html=`<h2 class="section-title">Marques suivies</h2><div class="cards">${list.map(x=>card(x[0],x[1],"MARQUE")).join("")||'<div class="empty">Aucun résultat.</div>'}</div>`;
- } else {
-  const list=watches.filter(x=>x.join(" ").toLowerCase().includes(q));
-  const b=brands.filter(x=>x.join(" ").toLowerCase().includes(q));
-  html=`<h2 class="section-title">Références à explorer</h2><div class="cards">${list.map(x=>card(x[0],x[1]+" · "+x[2],"RÉFÉRENCE")).join("")||'<div class="empty">Aucune référence trouvée.</div>'}</div><h2 class="section-title">Marques</h2><div class="cards">${b.slice(0,8).map(x=>card(x[0],x[1],"MARQUE")).join("")||'<div class="empty">Aucune marque trouvée.</div>'}</div>`;
- }
- content.innerHTML=html;
- content.querySelectorAll("[data-fav]").forEach(btn=>btn.addEventListener("click",()=>{const key=decodeURIComponent(btn.dataset.fav);favorites=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];save();render()}));
-}
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{current=btn.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));render()}));
-search.addEventListener("input",render);save();render();
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+const brands=[["Rolex","Suisse · manufacture"],["Omega","Suisse · manufacture"],["Seiko","Japon · manufacture"],["Grand Seiko","Japon · haute horlogerie"],["Cartier","France · joaillerie & horlogerie"],["Tudor","Suisse · manufacture"],["Longines","Suisse · manufacture"],["Jaeger-LeCoultre","Suisse · haute horlogerie"],["TAG Heuer","Suisse · chronographes"],["IWC","Suisse · manufacture"],["Zenith","Suisse · chronographes"],["Audemars Piguet","Suisse · haute horlogerie"],["Patek Philippe","Suisse · haute horlogerie"],["Vacheron Constantin","Suisse · haute horlogerie"],["Citizen","Japon · manufacture"],["Hamilton","Suisse · heritage américain"]];
+const watches=[["Speedmaster Moonwatch","Omega","Chronographe"],["Submariner","Rolex","Plongée"],["Tank","Cartier","Montre rectangulaire"],["Presage","Seiko","Classique"],["Black Bay","Tudor","Sport"],["Reverso","Jaeger-LeCoultre","Réversible"],["Carrera","TAG Heuer","Chronographe"],["Nautilus","Patek Philippe","Sport chic"]];
+const articles=[
+["Les actualités horlogères : nouveautés et annonces","Passion Horlogère","Sélection récente","Nouveautés de marques, éditions limitées et actualités de l’horlogerie.","https://passion-horlogere.com/en/c/actualites-horlogeres/","ACTUALITÉS"],
+["Watch news — les dernières nouveautés","Teddy Baldassarre","Mise à jour régulière","Présentations de nouvelles montres et actualités de manufactures internationales.","https://teddybaldassarre.com/en-int/pages/watch-news","NOUVEAUTÉS"],
+["WatchTime News","WatchTime","Fil d’actualité","Articles sur les nouveautés, les calibres, les complications et les marques.","https://www.watchtime.com/feeds/news","INDUSTRIE"],
+["In The Loupe : actualités horlogères de décembre 2026","Albert Review","19 décembre 2026","Tour d’horizon des lancements et tendances horlogères de fin d’année.","https://albertreview.com.au/watches/watch-news-december-2026/","DOSSIER"],
+["Les nouvelles sorties horlogères","Wrist Enthusiast","Sélection récente","Une sélection de nouveaux modèles et de lancements de marques.","https://www.wristenthusiast.com/watchreleases","LANCEMENTS"],
+["Les nouveautés horlogères de décembre 2026","Crown & Caliber","18 décembre 2026","Sélection de lancements, actualités de l’industrie et événements horlogers.","https://www.crownandcaliber.com/p/new-watch-releases-year-of-the-goat-december-18-2026","INDUSTRIE"]];
+let fav=JSON.parse(localStorage.getItem("wr-favs")||"[]"),tab="news";const root=document.querySelector("#content"),search=document.querySelector("#search");
+function save(){localStorage.setItem("wr-favs",JSON.stringify(fav));document.querySelector("#fav-count").textContent=fav.length}
+function card(n,d,t){let k=n+"|"+t;return `<article class="item"><div class="item-top"><div><h3>${n}</h3><p>${d}</p></div><button class="star" data-fav="${encodeURIComponent(k)}">${fav.includes(k)?"★":"☆"}</button></div><span class="tag">${t}</span></article>`}
+function bind(){root.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{let k=decodeURIComponent(b.dataset.fav);fav=fav.includes(k)?fav.filter(x=>x!==k):[...fav,k];save();render()})}
+function render(){let q=search.value.toLowerCase().trim(),h="";
+if(tab==="news"){let a=articles.filter(x=>x.join(" ").toLowerCase().includes(q));h='<h2 class="section-title">À la une</h2><p class="section-sub">Lectures horlogères et liens vers les publications originales.</p><div class="news-list">'+a.map(x=>`<article class="news-card"><div class="news-meta">${x[1]} • ${x[2]}</div><h3>${x[0]}</h3><p>${x[3]}</p><span class="tag">${x[5]}</span><a class="read-link" href="${x[4]}" target="_blank" rel="noopener noreferrer">Lire sur ${x[1]} ↗</a></article>`).join("")+'</div>'}
+else if(tab==="brands"){let a=brands.filter(x=>x.join(" ").toLowerCase().includes(q));h='<h2 class="section-title">Marques suivies</h2><div class="cards">'+a.map(x=>card(x[0],x[1],"MARQUE")).join("")+'</div>'}
+else if(tab==="favorites"){let a=[...brands.map(x=>[x[0],x[1],"MARQUE"]),...watches.map(x=>[x[0],x[1]+" · "+x[2],"RÉFÉRENCE"])].filter(x=>fav.includes(x[0]+"|"+x[2]));h=a.length?'<h2 class="section-title">Ta sélection</h2><div class="cards">'+a.map(x=>card(...x)).join("")+'</div>':'<div class="empty">Pas encore de favoris. Appuie sur ☆ sur une marque ou une référence.</div>'}
+else{let a=watches.filter(x=>x.join(" ").toLowerCase().includes(q)),b=brands.filter(x=>x.join(" ").toLowerCase().includes(q));h='<h2 class="section-title">Références à explorer</h2><div class="cards">'+a.map(x=>card(x[0],x[1]+" · "+x[2],"RÉFÉRENCE")).join("")+'</div><h2 class="section-title">Marques</h2><div class="cards">'+b.map(x=>card(x[0],x[1],"MARQUE")).join("")+'</div>'}
+root.innerHTML=h;bind()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render()});search.oninput=render;save();render();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
