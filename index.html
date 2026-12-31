@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="WatchRadar — veille horlogère personnelle">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>WatchRadar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">W</span><div><strong>WatchRadar</strong><small>La veille horlogère</small></div></div>
+  <span class="status">BÊTA</span>
+</header>
+<main>
+  <section class="intro">
+    <p class="eyebrow">RADAR HORLOGER</p>
+    <h1>L’univers des montres,<br><em>sous surveillance.</em></h1>
+    <p class="muted">Retrouve les marques, explore les références et garde tes montres en favoris.</p>
+  </section>
+  <section class="search-wrap">
+    <label for="search">Rechercher une marque ou une montre</label>
+    <input id="search" type="search" placeholder="Ex. Seiko, Speedmaster, Rolex…">
+  </section>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-tab="discover">Découvrir</button>
+    <button class="tab" data-tab="brands">Marques</button>
+    <button class="tab" data-tab="favorites">Favoris <span id="fav-count">0</span></button>
+  </nav>
+  <section id="content" aria-live="polite"></section>
+  <section class="note">
+    <strong>À propos de cette version</strong>
+    <p>Cette première version est une base installable. Les actualités et données de marché connectées seront ajoutées dans une prochaine étape ; aucune cotation ni disponibilité en temps réel n’est affichée ici.</p>
+  </section>
+</main>
+<footer>WATCHRADAR <span>•</span> Veille horlogère personnelle</footer>
+<script src="app.js"></script>
+</body>
+</html>
